@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam System with Admin Panel</title>
+    <style>
+        body { font-family: Arial; background:#f4f6f9; margin:0; }
+        header { background:#2c3e50; color:white; padding:15px; text-align:center; }
+        .container { width:60%; margin:20px auto; background:white; padding:20px; border-radius:8px; }
+        .question { margin-bottom:20px; }
+        button { padding:8px 15px; background:#3498db; color:white; border:none; border-radius:5px; cursor:pointer; }
+        button:hover { background:#2980b9; }
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        th, td { border:1px solid gray; padding:8px; text-align:center; }
+        #adminPanel { display:none; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Online Exam System</h2>
+</header>
+
+<div class="container" id="examSection">
+
+    <h3>Exam Form</h3>
+    <input type="text" id="studentName" placeholder="Enter Your Name" required><br><br>
+
+    <form id="quizForm">
+
+        <div class="question">
+            <p>1. ICT এর পূর্ণরূপ কী?</p>
+            <input type="radio" name="q1" value="a"> ক. Information & Communication Technology<br>
+            <input type="radio" name="q1" value="b"> খ. Internal Computer Tool<br>
+            <input type="radio" name="q1" value="c"> গ. Internet Control Technology<br>
+            <input type="radio" name="q1" value="d"> ঘ. Information Central Tool<br>
+        </div>
+
+        <div class="question">
+            <p>2. 8 + 4 = ?</p>
+            <input type="radio" name="q2" value="a"> ক. 10<br>
+            <input type="radio" name="q2" value="b"> খ. 11<br>
+            <input type="radio" name="q2" value="c"> গ. 12<br>
+            <input type="radio" name="q2" value="d"> ঘ. 14<br>
+        </div>
+
+        <button type="button" onclick="submitExam()">Submit</button>
+
+    </form>
+
+</div>
+
+<div class="container" id="adminPanel">
+
+    <h3>Admin Control Panel</h3>
+    <button onclick="loadResults()">Refresh Results</button>
+    <button onclick="clearResults()">Clear All Results</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Score</th>
+            </tr>
+        </thead>
+        <tbody id="resultTable"></tbody>
+    </table>
+
+</div>
+
+<div style="text-align:center; margin-bottom:20px;">
+    <button onclick="showAdmin()">Admin Panel</button>
+    <button onclick="showExam()">Exam Page</button>
+</div>
+
+<script>
+
+function submitExam() {
+
+    let name = document.getElementById("studentName").value;
+    if(name === ""){
+        alert("Please enter your name");
+        return;
+    }
+
+    let score = 0;
+
+    let q1 = document.querySelector('input[name="q1"]:checked');
+    let q2 = document.querySelector('input[name="q2"]:checked');
+
+    if(q1 && q1.value === "a") score++;
+    if(q2 && q2.value === "c") score++;
+
+    let results = JSON.parse(localStorage.getItem("examResults")) || [];
+
+    results.push({name: name, score: score});
+
+    localStorage.setItem("examResults", JSON.stringify(results));
+
+    alert("Exam Submitted! Your Score: " + score);
+
+    document.getElementById("quizForm").reset();
+    document.getElementById("studentName").value = "";
+}
+
+function loadResults(){
+
+    let results = JSON.parse(localStorage.getItem("examResults")) || [];
+    let table = document.getElementById("resultTable");
+    table.innerHTML = "";
+
+    results.forEach(function(item){
+        let row = "<tr><td>" + item.name + "</td><td>" + item.score + "</td></tr>";
+        table.innerHTML += row;
+    });
+}
+
+function clearResults(){
+    localStorage.removeItem("examResults");
+    loadResults();
+}
+
+function showAdmin(){
+    document.getElementById("examSection").style.display="none";
+    document.getElementById("adminPanel").style.display="block";
+    loadResults();
+}
+
+function showExam(){
+    document.getElementById("examSection").style.display="block";
+    document.getElementById("adminPanel").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
